@@ -1,0 +1,11 @@
+# Secrets : ne jamais les publier
+.env
+.env.*
+*.key
+*secret*
+
+# Fichiers inutiles
+Thumbs.db
+desktop.ini
+*.bak
+*~
