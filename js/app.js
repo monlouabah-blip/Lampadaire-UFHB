@@ -1,7 +1,12 @@
 const base = supabase.createClient(SUPABASE_URL, SUPABASE_CLE);
 const $ = (s) => document.querySelector(s);
-const COULEURS = { eteint: "#252525", clignote: "#d95f0e", allume: "#fec44f", repare: "#ffffff" };
+const COULEURS = { eteint: "#252525", clignote: "#d7301f", allume: "#fec44f", repare: "#ffffff" };
 const NOMS = { eteint: "Éteint", clignote: "Clignote", allume: "Allumé", repare: "Réparé", en_attente: "En attente", valide: "Validé", rejete: "Rejeté" };
+
+// Symbole : un petit lampadaire, la lampe prend la couleur de l'état
+const dessin = (genre) => `<svg viewBox="0 0 22 30" width="26" height="36"><path d="M7 29V6q0-3 4-3h3" fill="none" stroke="#222" stroke-width="2.4"/><path d="M3 29h8" stroke="#222" stroke-width="2.4"/><path d="M12 9q0-7 4.5-7T21 9z" fill="${COULEURS[genre]}" stroke="#222" stroke-width="1.3"/><circle cx="16.5" cy="11" r="3" fill="${COULEURS[genre]}" stroke="#222" stroke-width="1.3"/></svg>`;
+const icone = (genre) => L.divIcon({ className: "lampe", html: dessin(genre), iconSize: [26, 36], iconAnchor: [8, 35], popupAnchor: [5, -32] });
+document.querySelectorAll("#legende [data-genre]").forEach((li) => li.insertAdjacentHTML("afterbegin", dessin(li.dataset.genre)));
 
 // Carte
 const carte = L.map("carte").setView([5.345, -3.986], 16);
@@ -29,7 +34,7 @@ async function chargerCarte() {
   points.clearLayers();
   for (const s of data) {
     const genre = s.statut === "repare" ? "repare" : s.etat;
-    const m = L.circleMarker([s.latitude, s.longitude], { radius: 9, color: "#222", weight: 1, fillColor: COULEURS[genre], fillOpacity: 1 });
+    const m = L.marker([s.latitude, s.longitude], { icon: icone(genre), alt: NOMS[genre] });
     const bulle = el("div");
     bulle.append(el("strong", NOMS[genre]), el("div", s.repere), el("small", new Date(s.cree_le).toLocaleDateString("fr-FR")));
     m.bindPopup(bulle).addTo(points);
@@ -149,6 +154,26 @@ $("#form-connexion").onsubmit = async (ev) => {
   if (error || !(await estAdmin())) { message.textContent = "Connexion refusée."; await base.auth.signOut(); return; }
   f.reset(); $("#boite-admin").close();
   await montrerAdmin(); $("#admin").scrollIntoView();
+};
+
+// Export CSV : ";" et virgule décimale pour qu'Excel en français range tout seul
+$("#btn-csv").onclick = async () => {
+  const { data, error } = await base.from("signalement").select("*").neq("statut", "rejete").order("cree_le");
+  if (error || !data.length) return alert("Rien à exporter.");
+  // le texte vient du public : on empêche Excel d'y lire une formule
+  const cellule = (v) => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+  const nombre = (x) => x.toFixed(6).replace(".", ",");
+  const lignes = data.map((s, i) => {
+    const d = new Date(s.cree_le);
+    return [cellule(i + 1), cellule(NOMS[s.etat]), cellule(NOMS[s.statut]), cellule(s.repere), nombre(s.latitude), nombre(s.longitude),
+      d.toLocaleDateString("fr-FR"), d.toLocaleTimeString("fr-FR"), cellule(s.id)].join(";");
+  });
+  const titres = "Numéro;État;Statut;Repère;Latitude;Longitude;Date;Heure;Identifiant";
+  const lien = el("a");
+  lien.href = URL.createObjectURL(new Blob(["\ufeff" + [titres, ...lignes].join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  lien.download = `lampadaires_${new Date().toISOString().slice(0, 10)}.csv`;
+  lien.click();
+  setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
 };
 
 $("#btn-sortir").onclick = async () => { await base.auth.signOut(); $("#admin").hidden = true; };

@@ -9,6 +9,20 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="accueil" hidden>
+    <svg viewBox="0 0 101 75" role="img" aria-label="Logo GéoTik">
+      <rect x="2" y="32" width="12.5" height="12.5" rx="2" fill="#8c96c6" style="--dx:-90px;--dy:-70px;--n:0"/>
+      <rect x="16" y="46" width="12.5" height="12.5" rx="2" fill="#8856a7" style="--dx:40px;--dy:-110px;--n:1"/>
+      <rect x="30" y="60" width="12.5" height="12.5" rx="2" fill="#4d2a6b" style="--dx:-130px;--dy:30px;--n:2"/>
+      <rect x="44" y="46" width="12.5" height="12.5" rx="2" fill="#8856a7" style="--dx:110px;--dy:60px;--n:3"/>
+      <rect x="58" y="32" width="12.5" height="12.5" rx="2" fill="#8c96c6" style="--dx:-40px;--dy:120px;--n:4"/>
+      <rect x="72" y="18" width="12.5" height="12.5" rx="2" fill="#9ebcda" style="--dx:130px;--dy:-40px;--n:5"/>
+      <rect x="86" y="4" width="12.5" height="12.5" rx="2" fill="#bfd3e6" style="--dx:80px;--dy:-100px;--n:6"/>
+    </svg>
+    <p class="marque">GéoTik</p>
+    <p class="but">Signale un lampadaire en panne sur le campus de l'UFHB. La carte montre ceux qui restent à réparer.</p>
+    <button id="btn-entrer">Entrer</button>
+  </div>
   <header>
     <h1>Lampadaires du campus</h1>
     <button id="btn-admin" class="lien">Admin</button>
@@ -16,10 +30,10 @@
   <p id="compteur"></p>
   <div id="carte"></div>
   <ul id="legende">
-    <li><i class="eteint"></i>Éteint</li>
-    <li><i class="clignote"></i>Clignote</li>
-    <li><i class="allume"></i>Allumé</li>
-    <li><i class="repare"></i>Réparé</li>
+    <li data-genre="eteint">Éteint</li>
+    <li data-genre="clignote">Clignote</li>
+    <li data-genre="allume">Allumé</li>
+    <li data-genre="repare">Réparé</li>
   </ul>
   <button id="btn-signaler" class="principal">Signaler un lampadaire</button>
 
@@ -60,6 +74,7 @@
 
   <section id="admin" hidden>
     <h2>À traiter</h2>
+    <button id="btn-csv">Télécharger le CSV</button>
     <button id="btn-sortir" class="lien">Se déconnecter</button>
     <div id="liste"></div>
   </section>
@@ -70,5 +85,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/accueil.js"></script>
 </body>
 </html>
